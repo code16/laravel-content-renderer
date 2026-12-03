@@ -142,6 +142,19 @@ it('allows Content component to provide closure attributes', function () {
     expect($rendered)->toContain('<div>Component: BASE TITLE</div>');
 });
 
+it('does not escape object attributes provided by Content', function () {
+    $service = new \stdClass();
+
+    $merged = \Code16\ContentRenderer\Support\ComponentAttributeBagCollection::mergeAttributes(
+        new \Illuminate\View\ComponentAttributeBag(['title' => 'Base Title']),
+        ['service' => $service, 'extra' => '<b>']
+    );
+
+    expect($merged->get('service'))->toBe($service)
+        ->and($merged->get('extra'))->toBe('&lt;b&gt;')
+        ->and($merged->get('title'))->toBe('Base Title');
+});
+
 it('merges closure attributes provided several times for the same component', function () {
     $collection = new \Code16\ContentRenderer\Support\ComponentAttributeBagCollection();
     $collection->put('test-component', ['formatter' => fn ($title) => strtoupper($title)]);
